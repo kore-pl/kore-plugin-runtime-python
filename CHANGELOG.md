@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.5.1] - 2026-11-30
+
+### Added
+
+- **`tests/boundary/` 边界用例集（G-20 production 判据①）**：5 个测试文件（helper 假宿主 + 异常输入 / 权限 / 资源 / 并发四类），全部真实执行、每例实质断言：
+  - 异常输入：20 个声明方法可分发（不是 `E_NOTFOUND`）、非对象载荷 / 未知字段 / 必填字段缺失 / 注入式包名（空格、分号、`--user`）/ 越权与穿越 root，断言明确错误码 + nil 结果 + ≥8 字文案；
+  - 权限：真实 `chmod 000` 的 root 目录 / 项目目录 / 清单文件 / venv 目录 / UDS 目录，断言「明确报错」或「明确降级告警」，不把权限错误吞成空结果；
+  - 资源上限：真实 300 KiB pip 输出洪泛触发 64 KiB 首尾截断（保留首尾标记）、真实 5s 命令超时（慢解释器被跳过）、扫描 200 条目 / 清单 64 KiB 上限告警、白名单与软链路径逃逸（venv / 扩展前缀 / 守护目录）全部 `E_INVALID`；
+  - 并发：并发版本探测（真实子进程）与并发项目扫描结果逐字节一致、12 goroutine 并发 `guard.add` 不丢更新且 `apps.json` 落盘 12 条、4 路并发 `pip.install` 输出互不串扰。`make race` 对本目录 `-race` 真跑。
+- 元数据一致性用例：`info.json` / `manifest.json` / `CHANGELOG` 版本三处一致、`depth_level=production` 必须同时有 `tests/fault/` 与 `tests/boundary/`。
+
+### Changed
+
+- `info.json.depth_level` 由 `basic` 回升 `production`（0.3.2 回落原因是缺 `tests/boundary/`；本轮补齐判据①，判据② 故障注入既有）。
+- `info.json` / `manifest.json` 版本 `0.5.0` → `0.5.1`；README / `docs/DETAIL.*` / CONTRIBUTING 同步深度等级与 dist 版本引用。
+
+### 修复
+
+- **守护注册表并发写**：`Call` 每次请求新建 `Guard` 导致 `Guard.mu` 保护不到「读注册表 → 改 → 原子写」临界区，并发 `guard.add` 会出现丢更新与 `rename apps.json.tmp ... no such file or directory`（本轮边界用例实测复现）。改为**同一状态根共享一个 Guard**（进程级单例），互斥锁覆盖并发写路径。
+- **`venv.create` 默认路径漏做真实层软链校验**：`path` 缺省走 `<state>/venvs/venv` 时直接返回、未过 `ensureRealWithinRoots`；`<state>/venvs` 被换成指向状态目录外的软链时会把 venv 建到状态目录之外（本轮边界用例实测复现）。默认分支补真实层校验（状态根尚不存在时跳过），越界返回 `E_INVALID`。
+
+### 边界
+
+- venv/pip 的 120s 超时不 sleep 真等（会击穿 120s 门禁预算），只断言哨兵错误映射与常量上界；其余资源上限均为真实文件系统 / 真实子进程证据。
+
 ## [0.5.0] - 2026-11-28
 
 ### Added

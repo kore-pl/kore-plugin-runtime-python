@@ -9,8 +9,8 @@ Python 运行时插件（**基础级**）：真实检测宿主已安装的 Pytho
 
 ## 协议面
 
-- `kore.plugin.v1`，`lifecycle=lazy`，`depth_level=basic`（核心路径可用；边界用例延 v1.1，非功能降级），插件级能力 `system:admin` + `proc:write`（后者是守护启停真实进程所需；方法级能力只能收窄、不能跨域放大）
-- **方法级能力**（`method_capabilities`，17 条）：只读探测 / 列表 / 日志 = `system:read`；
+- `kore.plugin.v1`，`lifecycle=lazy`，`depth_level=production`（四类边界用例 + 故障注入随 `make check` / `make race` 真跑），插件级能力 `system:admin` + `proc:write`（后者是守护启停真实进程所需；方法级能力只能收窄、不能跨域放大）
+- **方法级能力**（`method_capabilities`，20 条）：只读探测 / 列表 / 日志 = `system:read`；
   venv / pip / 版本钉住 / 守护配置增删 = `system:admin`；`guard.start` / `guard.stop` / `guard.restart` = `proc:write`
 - 方法：`versions` / `info` / `projects` / `doctor` / `paths` / `venv.create` / `venv.list` /
   `pip.install` / `pip.list` / `use` / `guard.add` / `guard.list` / `guard.start` / `guard.stop` /
@@ -250,7 +250,7 @@ pip / site-packages / venv 单项探测失败只让对应字段为空 / 0 / fals
 ```bash
 gofmt -l . && go vet ./... && go test -timeout 200s ./...
 make build && make dist
-tar -tzf dist/runtime-python-0.3.2.tar.gz | head -1   # info.json
+tar -tzf dist/runtime-python-0.5.1.tar.gz | head -1   # info.json
 ```
 
 `dist` 使用确定性参数归档（`--sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner` + `gzip -9n`），
@@ -273,9 +273,9 @@ MIT，见 [LICENSE](LICENSE)。
 - **贡献**：[CONTRIBUTING.md](CONTRIBUTING.md)（构建、门禁、发版、边界）。
 - **安全**：[SECURITY.md](SECURITY.md)——漏洞不要开公开 issue。
 - **行为准则**：[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
-- **兼容性**：`protocol: kore.plugin.v1` · `requires_kore: >=0.1.0 <0.2.0` · `lifecycle: lazy` · 深度等级 `basic`。
+- **兼容性**：`protocol: kore.plugin.v1` · `requires_kore: >=0.1.0 <0.2.0` · `lifecycle: lazy` · 深度等级 `production`。
 - **验证方式**：本地 `make check` 优先（GitHub CI 只手动触发，Gitea CI 按版本 tag 触发；发布前 `make dist` 连跑两次核对 sha 一致）。
-- **发布产物**：`make dist` → `dist/runtime-python-0.4.0.tar.gz` + `.sha256`（位级可复现，连跑两次 sha 相同）。
+- **发布产物**：`make dist` → `dist/runtime-python-0.5.1.tar.gz` + `.sha256`（位级可复现，连跑两次 sha 相同）。
 - **相关仓库**：[索引 kore-plugins](https://github.com/kore-pl/kore-plugins) · [协议文档](https://github.com/kore-pl/kore/blob/main/docs/PLUGIN-PROTOCOL.md) · [SDK 指南](https://github.com/kore-pl/kore/blob/main/docs/PLUGIN-SDK.md)
 
 

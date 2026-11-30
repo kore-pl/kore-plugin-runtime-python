@@ -4,10 +4,37 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"path/filepath"
 	"strings"
+	"sync"
 
 	"github.com/pengtang1024/kore/pkg/pluginapi"
 )
+
+// guardCache 保证同一状态根在进程内只有一个守护状态机。
+//
+// 守护注册表（<state>/guard/apps.json）是进程级单例：Call 每次请求都会构造方法上下文，
+// 若每次新建 Guard，Guard.mu 就保护不到「读注册表 → 改 → 原子写」这段临界区，
+// apps.json.tmp 也会被并发调用相互 rename —— 实测并发 guard.add 会出现丢更新与
+// rename ENOENT。这里按状态根共享实例，让互斥锁真正覆盖并发写路径。
+var (
+	guardCacheMu sync.Mutex
+	guardCache   = map[string]*Guard{}
+)
+
+// sharedGuard 返回状态根对应的共享守护实例；resolver 仅首次构造时生效（同一状态根
+// 解析器语义一致：生产恒为真实 Runtime）。
+func sharedGuard(stateRoot string, resolver BinResolver) *Guard {
+	key := filepath.Clean(stateRoot)
+	guardCacheMu.Lock()
+	defer guardCacheMu.Unlock()
+	if guard, ok := guardCache[key]; ok {
+		return guard
+	}
+	guard := NewGuard(stateRoot, nil, resolver)
+	guardCache[key] = guard
+	return guard
+}
 
 // Call 执行一个 runtime-python 方法：先校验方法名与参数（含 root 白名单），
 // 再调用执行面并结构化结果。exec 为 nil 时使用真实探测执行面。
@@ -35,7 +62,7 @@ func Call(method string, params json.RawMessage, stateRoot string, exec Executor
 		if candidate, ok := exec.(BinResolver); ok {
 			resolver = candidate
 		}
-		guard = NewGuard(stateRoot, nil, resolver)
+		guard = sharedGuard(stateRoot, resolver)
 	}
 	switch verb {
 	case "versions":

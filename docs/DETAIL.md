@@ -7,7 +7,7 @@
 
 ## 协议与兼容性
 
-协议 `kore.plugin.v1`，`lifecycle=lazy`，`depth_level=basic`，`requires_kore >=0.1.0 <0.2.0`。
+协议 `kore.plugin.v1`，`lifecycle=lazy`，`depth_level=production`，`requires_kore >=0.1.0 <0.2.0`。
 插件级能力 `system:admin` + `proc:write`；20 条方法级能力中只读探测 / 列表 / 日志为 `system:read`，venv / pip / 扩展安装移除 / 版本钉住 / 守护配置增删为 `system:admin`，守护启停为 `proc:write`。
 
 ## 方法

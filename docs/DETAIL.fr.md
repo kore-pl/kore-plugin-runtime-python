@@ -7,7 +7,7 @@ It ships no python binary, adds no resident middleware and does no container orc
 
 ## Protocol and compatibility
 
-Protocol `kore.plugin.v1`, `lifecycle=lazy`, `depth_level=basic`, `requires_kore >=0.1.0 <0.2.0`.
+Protocol `kore.plugin.v1`, `lifecycle=lazy`, `depth_level=production`, `requires_kore >=0.1.0 <0.2.0`.
 Plugin capabilities `system:admin` + `proc:write`; of the 20 method-level capabilities, read-only probes / lists / logs are `system:read`, venv / pip / extension install-remove / version pinning / daemon config are `system:admin`, daemon start / stop / restart are `proc:write`.
 
 ## Methods

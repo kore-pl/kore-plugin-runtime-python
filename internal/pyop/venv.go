@@ -243,7 +243,16 @@ func resolveVenvTarget(raw, stateRoot string) (string, *pluginapi.Error) {
 		if strings.TrimSpace(stateRoot) == "" {
 			return filepath.Join(".", DefaultVenvSubdir, "venv"), nil
 		}
-		return filepath.Join(filepath.Clean(stateRoot), DefaultVenvSubdir, "venv"), nil
+		target := filepath.Join(filepath.Clean(stateRoot), DefaultVenvSubdir, "venv")
+		// 默认路径同样必须做真实层校验：<state>/venvs 被换成指向状态目录外的软链时，
+		// os.MkdirAll / python -m venv 会顺着软链把 venv 建到状态目录之外。
+		// 状态根尚不存在时链上不可能有软链（家目录首次创建场景），跳过真实层校验。
+		if _, err := os.Lstat(filepath.Clean(stateRoot)); err == nil {
+			if perr := ensureRealWithinRoots(target, stateRoot); perr != nil {
+				return "", perr
+			}
+		}
+		return target, nil
 	}
 	if raw != strings.TrimSpace(raw) {
 		return "", invalid("path 不得含首尾空白")
