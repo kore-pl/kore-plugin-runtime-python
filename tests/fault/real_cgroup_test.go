@@ -114,7 +114,7 @@ func requireCgroupSupport(t *testing.T) cgroupSupport {
 
 // realCgroupUnitName 生成唯一的瞬时 scope 名（scope 结束后 systemd 自动卸载）。
 func realCgroupUnitName(kind string) string {
-	return fmt.Sprintf("kore-py-cgroup-%s-%d-%d", kind, os.Getpid(), time.Now().UnixNano())
+	return fmt.Sprintf("kore-fault-runtime-python-%s-%d-%d", kind, os.Getpid(), time.Now().UnixNano())
 }
 
 // writeCgroupWrapper 把 systemd-run 包成 python3 入口：生产 realVenvManager 经 PATH
@@ -146,7 +146,7 @@ cgroup_path=$(sed -n 's/^0:://p' /proc/self/cgroup)
 %s -m venv '%s'
 status=$?
 echo "py_status=$status" >> '%s'
-cat "/sys/fs/cgroup$cgroup_path/memory.events" 2>/dev/null >> '%s'
+while IFS= read -r evline; do printf '%%s\n' "$evline"; done < "/sys/fs/cgroup$cgroup_path/memory.events" 2>/dev/null >> '%s'
 exit $status
 `, unit, evidence, python3, target, evidence, evidence)
 	return writeExecutable(t, filepath.Join(dir, "venv-oom-standin.sh"), body)
