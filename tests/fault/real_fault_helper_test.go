@@ -5,7 +5,7 @@
 //
 // 四类真实注入——真实 python 子进程 SIGKILL（venv.create / pip.install 两条执行路径，
 // 含 pip 被杀后同 venv 重试恢复）、真实内核 ENOSPC（64 KiB tmpfs 打写）、
-// 真实 cgroup OOM（systemd 用户瞬时 scope MemoryMax=32M）、真实慢子进程由生产预算
+// 真实 cgroup 内存软限（委派子树 memory.high，节流不杀进程）、真实慢子进程由生产预算
 // 终止——全部由 KORE_REAL_FAULT=1 门控：未开启时 `go test ./tests/fault/...` 只跑
 // 既有进程内用例，真实用例打印 skip 原因（含复现命令）后跳过。skip 不是通过；
 // 真实注入由 `KORE_REAL_FAULT=1 go test -count=1 ./tests/fault/...` 单独验收。
