@@ -1,7 +1,7 @@
 {
   "id": "runtime-python",
   "name": "Python 运行时插件",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "protocol": "kore.plugin.v1",
   "lifecycle": "lazy",
   "depth_level": "production",
@@ -33,7 +33,7 @@
     "runtime-python.guard.restart": "proc:write"
   },
   "triggers": [],
-  "requires_kore": ">=0.1.0 <0.2.0",
+  "requires_kore": ">=0.1.0 <0.3.0",
   "resources": {
     "memory_mb": 6,
     "cpu_quota": "15%",
